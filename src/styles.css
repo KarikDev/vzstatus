@@ -106,3 +106,7 @@
     color: var(--color-primary-foreground);
   }
 }
+
+#lovable-badge {
+  display: none !important;
+}
