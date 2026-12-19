@@ -52,7 +52,7 @@ function ControllerPage() {
             <span className="text-sm font-bold tracking-[0.2em]">DISKRÉTNA ASISTENCIA</span>
           </div>
           <h1 className="mt-8 font-display text-4xl font-bold leading-[1.02] text-foreground sm:text-6xl">
-            {snapshot.technical_problem_message ?? "MIXER MÁ TECHNICKÝ PROBLÉM, VYŽADUJE SA ASISTENCIA!"}
+            {snapshot.technical_problem_message ?? "TECHNICKÝ PROBLÉM, VYŽADUJE SA ASISTENCIA!"}
           </h1>
           <p className="mt-7 font-display text-4xl font-bold text-status-red sm:text-5xl">PRÍĎTE DISKRÉTNE.</p>
           {problem ? <p className="mt-8 text-sm font-semibold text-muted-foreground">Typ hlásenia: {problem.label}</p> : null}
@@ -72,7 +72,7 @@ function ControllerPage() {
 
         <section className="mt-5 rounded-xl border border-border bg-card p-5 sm:p-6">
           <div className="flex items-center gap-2 text-sm font-semibold text-muted-foreground">
-            <LockKeyhole className="size-4" /> Stav vystúpenia prepína iba Mixer
+            <LockKeyhole className="size-4" /> Stav vystúpenia:
           </div>
           <div className="mt-5 grid gap-2 sm:grid-cols-3">
             {Object.entries(PERFORMANCE_STATE_CONTENT).map(([state, content]) => {
@@ -92,7 +92,7 @@ function ControllerPage() {
             <AlertOctagon className="mt-1 size-6 shrink-0 text-status-yellow" />
             <div>
               <h2 className="font-display text-3xl font-bold">Nie je možné začať?</h2>
-              <p className="mt-1 text-sm text-muted-foreground">Diskrétne upozornite Mixer. Herci sa toto hlásenie nezobrazí.</p>
+              <p className="mt-1 text-sm text-muted-foreground">Diskrétne upozornite nejaký problém Mixrovi.</p>
             </div>
           </div>
 
