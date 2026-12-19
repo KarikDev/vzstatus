@@ -63,23 +63,23 @@ export const PERFORMANCE_STATE_CONTENT: Record<
 export const PROBLEM_PRESETS: Record<ProblemCode, { label: string; message: string }> = {
   TECHNICAL: {
     label: "Technický problém",
-    message: "MIXER MÁ TECHNICKÝ PROBLÉM, VYŽADUJE SA ASISTENCIA!",
+    message: "TECHNICKÝ PROBLÉM, VYŽADUJE SA ASISTENCIA!",
   },
   AUDIO: {
     label: "Zvuk / audio",
-    message: "MIXER HLÁSI PROBLÉM SO ZVUKOM, VYŽADUJE SA ASISTENCIA!",
+    message: "PROBLÉM SO ZVUKOM, VYŽADUJE SA ASISTENCIA!",
   },
   BACKTRACK: {
     label: "Backtrack / prehrávanie",
-    message: "MIXER HLÁSI PROBLÉM S BACKTRACKOM, VYŽADUJE SA ASISTENCIA!",
+    message: "PROBLÉM S BACKTRACKOM, VYŽADUJE SA ASISTENCIA!",
   },
   VIDEO: {
     label: "Video / projekcia",
-    message: "MIXER HLÁSI PROBLÉM S VIDEOM, VYŽADUJE SA ASISTENCIA!",
+    message: "PROBLÉM S VIDEOM, VYŽADUJE SA ASISTENCIA!",
   },
   OTHER: {
     label: "Iná chyba",
-    message: "MIXER HLÁSI CHYBU, VYŽADUJE SA ASISTENCIA!",
+    message: "INÁ CHYBA, VYŽADUJE SA ASISTENCIA!",
   },
 };
 
@@ -87,23 +87,28 @@ export function getRemainingSeconds(endsAt: string, synchronizedNow: number) {
   return Math.max(0, Math.ceil((Date.parse(endsAt) - synchronizedNow) / 1000));
 }
 
+// Blink from 3 s if the whole countdown is <= 5 s, otherwise from 5 s.
+export function getBlinkThreshold(totalDuration: number) {
+  return totalDuration <= 5 ? 3 : 5;
+}
+
+export function isCountdownBlinking(totalDuration: number, remainingSeconds: number) {
+  return remainingSeconds > 0 && remainingSeconds <= getBlinkThreshold(totalDuration);
+}
+
+export type DisplayColor = "red" | "yellow" | "black" | "green";
+
 export function getDisplayPresentation(
   snapshot: PerformanceSnapshot,
   remainingSeconds: number,
-  useDarkYellow: boolean,
-) {
-  if (snapshot.technical_problem_active) {
-    return { color: "red" as const, text: PERFORMANCE_STATE_CONTENT.PREPARING_NEXT_SONG.label };
-  }
-
+  blackPhase: boolean,
+  countdownEnded: boolean,
+): { color: DisplayColor } {
+  if (snapshot.technical_problem_active) return { color: "red" };
   if (snapshot.countdown_active) {
-    return {
-      color: snapshot.countdown_duration >= 3 && useDarkYellow ? ("yellow-dark" as const) : ("yellow" as const),
-      text: PERFORMANCE_STATE_CONTENT.READY.label,
-      remainingSeconds,
-    };
+    if (countdownEnded) return { color: "green" };
+    const blinking = isCountdownBlinking(snapshot.countdown_duration, remainingSeconds);
+    return { color: blinking && blackPhase ? "black" : "yellow" };
   }
-
-  const content = PERFORMANCE_STATE_CONTENT[snapshot.current_performance_state];
-  return { color: content.color, text: content.label };
+  return { color: PERFORMANCE_STATE_CONTENT[snapshot.current_performance_state].color };
 }
