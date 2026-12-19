@@ -4,7 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { AlertOctagon, BellRing, CheckCircle2, LockKeyhole, ShieldAlert } from "lucide-react";
 import { performanceSnapshotQueryOptions } from "@/lib/performance-queries";
 import { PERFORMANCE_STATE_CONTENT, PROBLEM_PRESETS } from "@/lib/performance-shared";
-import { reportControllerBlocker, withdrawControllerBlocker } from "@/lib/performance.functions";
+import { reportControllerBlocker } from "@/lib/performance.functions";
 import { usePerformanceRealtime } from "@/hooks/use-performance-realtime";
 import { useSynchronizedCountdown } from "@/hooks/use-synchronized-countdown";
 import { BrandHeader } from "@/components/performance/brand-header";
@@ -38,11 +38,9 @@ function ControllerPage() {
   const { connectionStatus } = usePerformanceRealtime("controller");
   const { remainingSeconds } = useSynchronizedCountdown(snapshot, dataUpdatedAt);
   const report = useServerFn(reportControllerBlocker);
-  const withdraw = useServerFn(withdrawControllerBlocker);
 
   const refresh = () => queryClient.invalidateQueries({ queryKey: ["performance", "live"] });
   const reportMutation = useMutation({ mutationFn: report, onSuccess: refresh });
-  const withdrawMutation = useMutation({ mutationFn: withdraw, onSuccess: refresh });
 
   if (snapshot.technical_problem_active) {
     const problem = snapshot.technical_problem_code ? PROBLEM_PRESETS[snapshot.technical_problem_code] : null;
@@ -63,8 +61,8 @@ function ControllerPage() {
     );
   }
 
-  const isPending = reportMutation.isPending || withdrawMutation.isPending;
-  const error = reportMutation.error ?? withdrawMutation.error;
+  const isPending = reportMutation.isPending;
+  const error = reportMutation.error;
 
   return (
     <div className="min-h-screen bg-background text-foreground">
@@ -101,14 +99,6 @@ function ControllerPage() {
           {snapshot.controller_blocker_active ? (
             <div className="mt-6 rounded-lg border border-status-yellow bg-status-yellow/10 p-5">
               <p className="flex items-center gap-2 font-bold text-status-yellow"><CheckCircle2 className="size-5" /> Mixer bol upozornený.</p>
-              <button
-                type="button"
-                disabled={isPending}
-                onClick={() => withdrawMutation.mutate({})}
-                className="mt-4 min-h-12 rounded-lg border border-border bg-card px-5 font-bold text-foreground disabled:opacity-50"
-              >
-                {withdrawMutation.isPending ? "Ruším…" : "Zrušiť upozornenie"}
-              </button>
             </div>
           ) : (
             <button
