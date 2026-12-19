@@ -91,23 +91,24 @@ export async function reportControllerBlockerAlert() {
 
   let snapshot = await readSnapshot();
 
-  // Controller says "can't start": stop the countdown and go back to Príprava.
+  // Zrušiť odpočet, ak beží.
   if (snapshot.countdown_active && snapshot.countdown_id) {
     const { error: cancelError } = await admin.rpc("cancel_performance_countdown", {
       p_countdown_id: snapshot.countdown_id,
     });
     throwIfError(cancelError);
-
     snapshot = await readSnapshot();
-    if (
-      !snapshot.technical_problem_active &&
-      snapshot.current_performance_state !== "PREPARING_NEXT_SONG"
-    ) {
-      const { error: stateError } = await admin.rpc("set_performance_state", {
-        p_state: "PREPARING_NEXT_SONG",
-      });
-      throwIfError(stateError);
-    }
+  }
+
+  // Vždy späť na červenú (Nepripravené).
+  if (
+    !snapshot.technical_problem_active &&
+    snapshot.current_performance_state !== "PREPARING_NEXT_SONG"
+  ) {
+    const { error: stateError } = await admin.rpc("set_performance_state", {
+      p_state: "PREPARING_NEXT_SONG",
+    });
+    throwIfError(stateError);
   }
 
   const { error } = await admin.rpc("report_controller_blocker");
