@@ -4,4 +4,4 @@
 - [x] Build the homepage, Mixer, Controller and actor Display routes.
 - [x] Connect realtime updates, display presence and durable server countdowns.
 - [x] Add Controller blocker alerts plus Mixer backtrack and error controls.
-- [ ] Finish the timed-countdown browser check once the saved preview accepts workflow runs; all other checks passed.
+- [x] Verify the timed countdown in the saved preview: a 3-second countdown finishes on GREEN across Mixer, Controller and Display.
