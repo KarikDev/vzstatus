@@ -10,33 +10,103 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ControllerRouteImport } from './routes/controller'
+import { Route as DisplayChooseRouteImport } from './routes/display-choose'
+import { Route as MixerRouteImport } from './routes/mixer'
+import { Route as DisplayHerciRouteImport } from './routes/display.herci'
+import { Route as ApiWorkflowsWorkflowIdStepsRouteImport } from './routes/api/workflows/$workflowId/steps'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ControllerRoute = ControllerRouteImport.update({
+  id: '/controller',
+  path: '/controller',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DisplayChooseRoute = DisplayChooseRouteImport.update({
+  id: '/display-choose',
+  path: '/display-choose',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MixerRoute = MixerRouteImport.update({
+  id: '/mixer',
+  path: '/mixer',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DisplayHerciRoute = DisplayHerciRouteImport.update({
+  id: '/display/herci',
+  path: '/display/herci',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiWorkflowsWorkflowIdStepsRoute =
+  ApiWorkflowsWorkflowIdStepsRouteImport.update({
+    id: '/api/workflows/$workflowId/steps',
+    path: '/api/workflows/$workflowId/steps',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/controller': typeof ControllerRoute
+  '/display-choose': typeof DisplayChooseRoute
+  '/mixer': typeof MixerRoute
+  '/display/herci': typeof DisplayHerciRoute
+  '/api/workflows/$workflowId/steps': typeof ApiWorkflowsWorkflowIdStepsRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/controller': typeof ControllerRoute
+  '/display-choose': typeof DisplayChooseRoute
+  '/mixer': typeof MixerRoute
+  '/display/herci': typeof DisplayHerciRoute
+  '/api/workflows/$workflowId/steps': typeof ApiWorkflowsWorkflowIdStepsRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/controller': typeof ControllerRoute
+  '/display-choose': typeof DisplayChooseRoute
+  '/mixer': typeof MixerRoute
+  '/display/herci': typeof DisplayHerciRoute
+  '/api/workflows/$workflowId/steps': typeof ApiWorkflowsWorkflowIdStepsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/controller'
+    | '/display-choose'
+    | '/mixer'
+    | '/display/herci'
+    | '/api/workflows/$workflowId/steps'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/controller'
+    | '/display-choose'
+    | '/mixer'
+    | '/display/herci'
+    | '/api/workflows/$workflowId/steps'
+  id:
+    | '__root__'
+    | '/'
+    | '/controller'
+    | '/display-choose'
+    | '/mixer'
+    | '/display/herci'
+    | '/api/workflows/$workflowId/steps'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  ControllerRoute: typeof ControllerRoute
+  DisplayChooseRoute: typeof DisplayChooseRoute
+  MixerRoute: typeof MixerRoute
+  DisplayHerciRoute: typeof DisplayHerciRoute
+  ApiWorkflowsWorkflowIdStepsRoute: typeof ApiWorkflowsWorkflowIdStepsRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +118,51 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/controller': {
+      id: '/controller'
+      path: '/controller'
+      fullPath: '/controller'
+      preLoaderRoute: typeof ControllerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/display-choose': {
+      id: '/display-choose'
+      path: '/display-choose'
+      fullPath: '/display-choose'
+      preLoaderRoute: typeof DisplayChooseRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/mixer': {
+      id: '/mixer'
+      path: '/mixer'
+      fullPath: '/mixer'
+      preLoaderRoute: typeof MixerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/display/herci': {
+      id: '/display/herci'
+      path: '/display/herci'
+      fullPath: '/display/herci'
+      preLoaderRoute: typeof DisplayHerciRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/workflows/$workflowId/steps': {
+      id: '/api/workflows/$workflowId/steps'
+      path: '/api/workflows/$workflowId/steps'
+      fullPath: '/api/workflows/$workflowId/steps'
+      preLoaderRoute: typeof ApiWorkflowsWorkflowIdStepsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  ControllerRoute: ControllerRoute,
+  DisplayChooseRoute: DisplayChooseRoute,
+  MixerRoute: MixerRoute,
+  DisplayHerciRoute: DisplayHerciRoute,
+  ApiWorkflowsWorkflowIdStepsRoute: ApiWorkflowsWorkflowIdStepsRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
