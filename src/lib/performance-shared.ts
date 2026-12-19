@@ -45,7 +45,7 @@ export const PERFORMANCE_STATE_CONTENT: Record<
 > = {
   PREPARING_NEXT_SONG: {
     label: "PRIPRAVUJEM ĎALŠIU PESNIČKU",
-    shortLabel: "Príprava",
+    shortLabel: "Nepripravené",
     color: "red",
   },
   READY: {
@@ -63,23 +63,23 @@ export const PERFORMANCE_STATE_CONTENT: Record<
 export const PROBLEM_PRESETS: Record<ProblemCode, { label: string; message: string }> = {
   TECHNICAL: {
     label: "Technický problém",
-    message: "TECHNICKÝ PROBLÉM, VYŽADUJE SA ASISTENCIA!",
+    message: "MIXER MÁ TECHNICKÝ PROBLÉM, VYŽADUJE SA ASISTENCIA!",
   },
   AUDIO: {
     label: "Zvuk / audio",
-    message: "PROBLÉM SO ZVUKOM, VYŽADUJE SA ASISTENCIA!",
+    message: "MIXER HLÁSI PROBLÉM SO ZVUKOM, VYŽADUJE SA ASISTENCIA!",
   },
   BACKTRACK: {
     label: "Backtrack / prehrávanie",
-    message: "PROBLÉM S BACKTRACKOM, VYŽADUJE SA ASISTENCIA!",
+    message: "MIXER HLÁSI PROBLÉM S BACKTRACKOM, VYŽADUJE SA ASISTENCIA!",
   },
   VIDEO: {
     label: "Video / projekcia",
-    message: "PROBLÉM S VIDEOM, VYŽADUJE SA ASISTENCIA!",
+    message: "MIXER HLÁSI PROBLÉM S VIDEOM, VYŽADUJE SA ASISTENCIA!",
   },
   OTHER: {
     label: "Iná chyba",
-    message: "INÁ CHYBA, VYŽADUJE SA ASISTENCIA!",
+    message: "MIXER HLÁSI CHYBU, VYŽADUJE SA ASISTENCIA!",
   },
 };
 
@@ -87,7 +87,7 @@ export function getRemainingSeconds(endsAt: string, synchronizedNow: number) {
   return Math.max(0, Math.ceil((Date.parse(endsAt) - synchronizedNow) / 1000));
 }
 
-// Blink from 3 s if the whole countdown is <= 5 s, otherwise from 5 s.
+// Blikanie od 3 s, ak je celý odpočet <= 5 s, inak od 5 s.
 export function getBlinkThreshold(totalDuration: number) {
   return totalDuration <= 5 ? 3 : 5;
 }
