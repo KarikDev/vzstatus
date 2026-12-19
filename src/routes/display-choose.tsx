@@ -33,7 +33,7 @@ function DisplayChoosePage() {
           <span className="min-w-0 flex-1">
             <span className="flex items-center gap-2 text-xs font-semibold text-muted-foreground"><Monitor className="size-4" /> Celoplošný stav</span>
             <span className="mt-2 block font-display text-5xl font-bold">Herci</span>
-            <span className="mt-2 block text-sm text-muted-foreground">RED · YELLOW · GREEN · synchronizovaný odpočet</span>
+            <span className="mt-2 block text-sm text-muted-foreground">Status pre hercov</span>
           </span>
           <ArrowRight className="size-7 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-1 group-hover:text-primary" />
         </Link>
