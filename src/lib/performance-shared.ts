@@ -44,8 +44,8 @@ export const PERFORMANCE_STATE_CONTENT: Record<
   { label: string; shortLabel: string; color: "red" | "yellow" | "green" }
 > = {
   PREPARING_NEXT_SONG: {
-    label: "PRIPRAVUJEM ĎALŠIU PESNIČKU",
-    shortLabel: "Nepripravené",
+    label: "Pripravujem",
+    shortLabel: "Príprava",
     color: "red",
   },
   READY: {
@@ -63,23 +63,23 @@ export const PERFORMANCE_STATE_CONTENT: Record<
 export const PROBLEM_PRESETS: Record<ProblemCode, { label: string; message: string }> = {
   TECHNICAL: {
     label: "Technický problém",
-    message: "MIXER MÁ TECHNICKÝ PROBLÉM, VYŽADUJE SA ASISTENCIA!",
+    message: "TECHNICKÝ PROBLÉM, VYŽADUJE SA ASISTENCIA!",
   },
   AUDIO: {
     label: "Zvuk / audio",
-    message: "MIXER HLÁSI PROBLÉM SO ZVUKOM, VYŽADUJE SA ASISTENCIA!",
+    message: "PROBLÉM SO ZVUKOM, VYŽADUJE SA ASISTENCIA!",
   },
   BACKTRACK: {
     label: "Backtrack / prehrávanie",
-    message: "MIXER HLÁSI PROBLÉM S BACKTRACKOM, VYŽADUJE SA ASISTENCIA!",
+    message: "PROBLÉM S BACKTRACKOM, VYŽADUJE SA ASISTENCIA!",
   },
   VIDEO: {
     label: "Video / projekcia",
-    message: "MIXER HLÁSI PROBLÉM S VIDEOM, VYŽADUJE SA ASISTENCIA!",
+    message: "PROBLÉM S VIDEOM, VYŽADUJE SA ASISTENCIA!",
   },
   OTHER: {
     label: "Iná chyba",
-    message: "MIXER HLÁSI CHYBU, VYŽADUJE SA ASISTENCIA!",
+    message: "INÁ CHYBA, VYŽADUJE SA ASISTENCIA!",
   },
 };
 
