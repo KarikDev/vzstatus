@@ -294,7 +294,7 @@ function MixerPage() {
                     <AlertTriangle className="size-5 shrink-0" /> {preset.label}
                   </button>
                 ))}
-                <p className="text-xs leading-relaxed text-muted-foreground sm:col-span-2">Hlásenie okamžite zruší odpočet, prepne hercov na RED a diskrétne zavolá Controller.</p>
+                <p className="text-xs leading-relaxed text-muted-foreground sm:col-span-2">Hlásenie okamžite zruší odpočet, a diskrétne zavolá Controller. Display=RED</p>
               </div>
             )}
           </section>
