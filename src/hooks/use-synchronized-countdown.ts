@@ -17,9 +17,15 @@ export function useSynchronizedCountdown(
   }, [snapshot.countdown_active, snapshot.countdown_ends_at, snapshot.server_time]);
 
   const synchronizedNow = now + serverOffset;
-  const remainingSeconds = snapshot.countdown_ends_at
+  const rawRemaining = snapshot.countdown_ends_at
     ? getRemainingSeconds(snapshot.countdown_ends_at, synchronizedNow)
     : 0;
 
-  return { remainingSeconds, synchronizedNow };
+  // Start the moment the end time is reached, with no extra "0" second.
+  const countdownEnded = snapshot.countdown_active && rawRemaining <= 0;
+
+  // The visible number never drops to 0.
+  const remainingSeconds = snapshot.countdown_active ? Math.max(1, rawRemaining) : rawRemaining;
+
+  return { remainingSeconds, countdownEnded, synchronizedNow };
 }
