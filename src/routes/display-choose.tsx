@@ -24,7 +24,7 @@ function DisplayChoosePage() {
           <span className="flex size-16 shrink-0 items-center justify-center rounded-xl bg-status-red text-status-red-foreground"><Monitor className="size-8" /></span>
           <div className="min-w-0 flex-1">
             <h2 className="font-display text-4xl font-bold">Herec</h2>
-            <p className="mt-2 text-sm text-muted-foreground">Farba stavu a odpočet počas blikania. Bez ovládania.</p>
+            <p className="mt-2 text-sm text-muted-foreground">Statusová obrazovka</p>
           </div>
           <ArrowUpRight className="size-6 shrink-0 text-primary" />
         </Link>
