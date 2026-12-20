@@ -173,7 +173,7 @@ function MixerPage() {
             <button type="button" disabled={displayTestMutation.isPending} onClick={() => displayTestMutation.mutate({})} className="mt-4 min-h-12 w-full rounded-lg border border-border bg-secondary px-4 font-bold text-secondary-foreground disabled:opacity-50">
               {displayTestMutation.isPending ? "Spúšťam test…" : "Test displejov (Flash check)"}
             </button>
-            <p className="mt-2 text-xs text-muted-foreground">Farby 2 s → čierna 1 s → fialová 2 s → aktuálny stav.</p>
+            <p className="mt-2 text-xs text-muted-foreground">RGB + kombinácie 5 s → čierna 1 s → fialová 3 s → čierna 1 s → aktuálny stav.</p>
           </section>
         </div>
 

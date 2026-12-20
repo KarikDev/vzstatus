@@ -34,17 +34,20 @@ describe("actor display rules", () => {
   it("rounds up positive remaining time", () => {
     expect(getRemainingSeconds("2026-12-19T00:00:05.000Z", Date.parse("2026-12-19T00:00:01.200Z"))).toBe(4);
   });
-  it("flashes colors for 2s, black for 1s, purple for 2s, then returns to live", () => {
+  it("shows RGB combinations for 5s, black 1s, purple 3s, black 1s, then live", () => {
     const start = "2026-12-19T00:00:00.000Z";
     const now = Date.parse(start);
-    expect(getDisplayTestColor(start, now)).toBe("red");
-    expect(getDisplayTestColor(start, now + 334)).toBe("yellow");
-    expect(getDisplayTestColor(start, now + 667)).toBe("green");
-    expect(getDisplayTestColor(start, now + 1999)).toBe("green");
-    expect(getDisplayTestColor(start, now + 2000)).toBe("black");
-    expect(getDisplayTestColor(start, now + 2999)).toBe("black");
-    expect(getDisplayTestColor(start, now + 3000)).toBe("purple");
-    expect(getDisplayTestColor(start, now + 4999)).toBe("purple");
-    expect(getDisplayTestColor(start, now + 5000)).toBeNull();
+    const colors = ["rgb-red", "rgb-green", "rgb-blue", "rgb-yellow", "cyan", "magenta", "white"];
+    colors.forEach((color, index) => {
+      expect(getDisplayTestColor(start, now + Math.ceil(index * 5000 / 7))).toBe(color);
+    });
+    expect(getDisplayTestColor(start, now + 4999)).toBe("white");
+    expect(getDisplayTestColor(start, now + 5000)).toBe("black");
+    expect(getDisplayTestColor(start, now + 5999)).toBe("black");
+    expect(getDisplayTestColor(start, now + 6000)).toBe("purple");
+    expect(getDisplayTestColor(start, now + 8999)).toBe("purple");
+    expect(getDisplayTestColor(start, now + 9000)).toBe("black");
+    expect(getDisplayTestColor(start, now + 9999)).toBe("black");
+    expect(getDisplayTestColor(start, now + 10000)).toBeNull();
   });
 });

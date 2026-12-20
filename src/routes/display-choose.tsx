@@ -27,6 +27,13 @@ const DISPLAY_COLORS = {
   black: "bg-black",
   green: "bg-status-green",
   purple: "bg-status-purple",
+  "rgb-red": "bg-lightcheck-red",
+  "rgb-green": "bg-lightcheck-green",
+  "rgb-blue": "bg-lightcheck-blue",
+  "rgb-yellow": "bg-lightcheck-yellow",
+  cyan: "bg-lightcheck-cyan",
+  magenta: "bg-lightcheck-magenta",
+  white: "bg-lightcheck-white",
 };
 
 const CONNECTION_LOST_AFTER_MS = 5000;

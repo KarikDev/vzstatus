@@ -97,16 +97,17 @@ export function isCountdownBlinking(totalDuration: number, remainingSeconds: num
   return remainingSeconds > 0 && remainingSeconds <= getBlinkThreshold(totalDuration);
 }
 
-export type DisplayColor = "red" | "yellow" | "black" | "green" | "purple";
+export type DisplayColor = "red" | "yellow" | "black" | "green" | "purple" | "rgb-red" | "rgb-green" | "rgb-blue" | "rgb-yellow" | "cyan" | "magenta" | "white";
 
 export function getDisplayTestColor(startedAt: string | null, now: number): DisplayColor | null {
   if (!startedAt) return null;
   const elapsed = now - Date.parse(startedAt);
-  if (elapsed < 0 || elapsed >= 5000) return null;
-  if (elapsed >= 3000) return "purple";
-  if (elapsed >= 2000) return "black";
-  const colors: DisplayColor[] = ["red", "yellow", "green"];
-  return colors[Math.floor(elapsed / (2000 / 6)) % 3] ?? "red";
+  if (elapsed < 0 || elapsed >= 10000) return null;
+  if (elapsed >= 9000) return "black";
+  if (elapsed >= 6000) return "purple";
+  if (elapsed >= 5000) return "black";
+  const colors: DisplayColor[] = ["rgb-red", "rgb-green", "rgb-blue", "rgb-yellow", "cyan", "magenta", "white"];
+  return colors[Math.floor(elapsed / (5000 / colors.length))] ?? "white";
 }
 
 export function getDisplayPresentation(

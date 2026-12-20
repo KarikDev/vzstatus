@@ -35,6 +35,13 @@
   --color-status-yellow: var(--status-yellow);
   --color-status-yellow-dark: var(--status-yellow-dark);
   --color-status-yellow-foreground: var(--status-yellow-foreground);
+  --color-lightcheck-red: #ff0000;
+  --color-lightcheck-green: #00ff00;
+  --color-lightcheck-blue: #0000ff;
+  --color-lightcheck-yellow: #ffff00;
+  --color-lightcheck-cyan: #00ffff;
+  --color-lightcheck-magenta: #ff00ff;
+  --color-lightcheck-white: #ffffff;
   --color-status-purple: var(--status-purple);
   --color-status-green: var(--status-green);
   --color-status-green-foreground: var(--status-green-foreground);
