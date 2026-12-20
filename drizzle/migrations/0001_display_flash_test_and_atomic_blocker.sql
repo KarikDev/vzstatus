@@ -1,0 +1,9 @@
+ALTER TABLE public.performance_state ADD COLUMN display_test_started_at timestamptz;
+CREATE OR REPLACE FUNCTION public.get_performance_snapshot() RETURNS jsonb LANGUAGE sql STABLE SET search_path = '' AS $$ SELECT to_jsonb(s) || jsonb_build_object('server_time', now()) FROM public.performance_state s WHERE id='live'; $$;
+CREATE OR REPLACE FUNCTION public.start_display_test() RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path='' AS $$ BEGIN UPDATE public.performance_state SET display_test_started_at=clock_timestamp(), revision=revision+1, updated_at=clock_timestamp() WHERE id='live'; END; $$;
+REVOKE ALL ON FUNCTION public.start_display_test() FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.start_display_test() TO service_role;
+CREATE OR REPLACE FUNCTION public.report_controller_blocker() RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path='' AS $$ BEGIN
+PERFORM 1 FROM public.performance_state WHERE id='live' FOR UPDATE;
+UPDATE public.performance_state SET previous_performance_state=CASE WHEN current_performance_state <> 'PREPARING_NEXT_SONG' THEN current_performance_state ELSE previous_performance_state END, current_performance_state='PREPARING_NEXT_SONG', countdown_active=false, countdown_id=NULL, countdown_ends_at=NULL, display_test_started_at=NULL, controller_blocker_active=true, controller_blocker_message='NEMOŽEME ZAČAŤ — NIEČO SA DEJE', controller_blocker_at=clock_timestamp(), revision=revision+1, updated_at=clock_timestamp() WHERE id='live';
+INSERT INTO public.performance_events(event_type,message,performance_state) VALUES ('CONTROLLER_BLOCKER','Controller hlási: Nemožeme začať — niečo sa deje.','PREPARING_NEXT_SONG'); END; $$;

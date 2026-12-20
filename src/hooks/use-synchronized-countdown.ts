@@ -6,15 +6,15 @@ export function useSynchronizedCountdown(
   snapshot: PerformanceSnapshot,
   dataUpdatedAt: number,
 ) {
-  const [now, setNow] = useState(() => Date.parse(snapshot.server_time));
+  const [now, setNow] = useState(() => Date.now());
   const serverOffset = Date.parse(snapshot.server_time) - dataUpdatedAt;
 
   useEffect(() => {
     setNow(Date.now());
-    if (!snapshot.countdown_active) return;
+    if (!snapshot.countdown_active && !snapshot.display_test_started_at) return;
     const interval = window.setInterval(() => setNow(Date.now()), 100);
     return () => window.clearInterval(interval);
-  }, [snapshot.countdown_active, snapshot.countdown_ends_at, snapshot.server_time]);
+  }, [snapshot.countdown_active, snapshot.countdown_ends_at, snapshot.server_time, snapshot.display_test_started_at]);
 
   const synchronizedNow = now + serverOffset;
   const rawRemaining = snapshot.countdown_ends_at

@@ -1,6 +1,6 @@
 import { startRun } from "@lovable.dev/workflows-sdk";
 import type { PerformanceState, ProblemCode } from "./performance-shared";
-import { PROBLEM_PRESETS, performanceSnapshotSchema } from "./performance-shared";
+import { PROBLEM_PRESETS } from "./performance-shared";
 import { performanceCountdown } from "./workflows/performance-countdown";
 
 async function getAdmin() {
@@ -83,34 +83,6 @@ export async function resolveMixerProblem() {
 export async function reportControllerBlockerAlert() {
   const admin = await getAdmin();
 
-  const readSnapshot = async () => {
-    const { data, error } = await admin.rpc("get_performance_snapshot");
-    throwIfError(error);
-    return performanceSnapshotSchema.parse(data);
-  };
-
-  let snapshot = await readSnapshot();
-
-  // Zrušiť odpočet, ak beží.
-  if (snapshot.countdown_active && snapshot.countdown_id) {
-    const { error: cancelError } = await admin.rpc("cancel_performance_countdown", {
-      p_countdown_id: snapshot.countdown_id,
-    });
-    throwIfError(cancelError);
-    snapshot = await readSnapshot();
-  }
-
-  // Vždy späť na červenú (Nepripravené).
-  if (
-    !snapshot.technical_problem_active &&
-    snapshot.current_performance_state !== "PREPARING_NEXT_SONG"
-  ) {
-    const { error: stateError } = await admin.rpc("set_performance_state", {
-      p_state: "PREPARING_NEXT_SONG",
-    });
-    throwIfError(stateError);
-  }
-
   const { error } = await admin.rpc("report_controller_blocker");
   throwIfError(error);
   return { ok: true };
@@ -140,4 +112,11 @@ export async function getRecentEvents() {
     .limit(8);
   throwIfError(error);
   return data ?? [];
+}
+
+export async function startMixerDisplayTest() {
+  const admin = await getAdmin();
+  const { error } = await admin.rpc("start_display_test");
+  throwIfError(error);
+  return { ok: true };
 }

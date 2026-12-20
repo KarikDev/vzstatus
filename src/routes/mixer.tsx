@@ -32,6 +32,7 @@ import {
   resolveTechnicalProblem,
   setMixerState,
   startMixerCountdown,
+  startDisplayTest,
 } from "@/lib/performance.functions";
 import { usePerformanceRealtime } from "@/hooks/use-performance-realtime";
 import { useSynchronizedCountdown } from "@/hooks/use-synchronized-countdown";
@@ -96,6 +97,7 @@ function MixerPage() {
   const cancelFn = useServerFn(cancelCountdown);
   const raiseFn = useServerFn(raiseTechnicalProblem);
   const resolveFn = useServerFn(resolveTechnicalProblem);
+  const displayTestFn = useServerFn(startDisplayTest);
   const acknowledgeFn = useServerFn(acknowledgeControllerBlocker);
 
   const refresh = () => {
@@ -110,7 +112,10 @@ function MixerPage() {
   const resolveMutation = useMutation({ mutationFn: resolveFn, onSuccess: refresh });
   const acknowledgeMutation = useMutation({ mutationFn: acknowledgeFn, onSuccess: refresh });
 
+  const displayTestMutation = useMutation({ mutationFn: displayTestFn, onSuccess: refresh });
+
   const actionError =
+    displayTestMutation.error ??
     stateMutation.error ??
     backtrackMutation.error ??
     startMutation.error ??
@@ -165,6 +170,10 @@ function MixerPage() {
             <p className="mt-2 text-sm text-muted-foreground">
               {displayStatus === "online" ? `${displayConnections} pripojené zariadenie${displayConnections === 1 ? "" : " / zariadenia"}` : "Skontrolujte obrazovku a pripojenie."}
             </p>
+            <button type="button" disabled={displayTestMutation.isPending} onClick={() => displayTestMutation.mutate({})} className="mt-4 min-h-12 w-full rounded-lg border border-border bg-secondary px-4 font-bold text-secondary-foreground disabled:opacity-50">
+              {displayTestMutation.isPending ? "Spúšťam test…" : "Test displejov (Flash check)"}
+            </button>
+            <p className="mt-2 text-xs text-muted-foreground">Farby 2 s → čierna 1 s → fialová 2 s → aktuálny stav.</p>
           </section>
         </div>
 

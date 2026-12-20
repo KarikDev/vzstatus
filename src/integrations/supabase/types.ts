@@ -49,6 +49,7 @@ export type Database = {
           countdown_ends_at: string | null
           countdown_id: string | null
           current_performance_state: string
+          display_test_started_at: string | null
           id: string
           previous_performance_state: string | null
           revision: number
@@ -67,6 +68,7 @@ export type Database = {
           countdown_ends_at?: string | null
           countdown_id?: string | null
           current_performance_state?: string
+          display_test_started_at?: string | null
           id: string
           previous_performance_state?: string | null
           revision?: number
@@ -84,6 +86,7 @@ export type Database = {
           countdown_ends_at?: string | null
           countdown_id?: string | null
           current_performance_state?: string
+          display_test_started_at?: string | null
           id?: string
           previous_performance_state?: string | null
           revision?: number
@@ -132,6 +135,10 @@ export type Database = {
         Returns: undefined
       }
       set_performance_state: { Args: { p_state: string }; Returns: undefined }
+      start_display_test: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       start_performance_countdown: {
         Args: { p_duration: number }
         Returns: {

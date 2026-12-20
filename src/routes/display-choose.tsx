@@ -2,13 +2,13 @@ import { useEffect, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { performanceSnapshotQueryOptions } from "@/lib/performance-queries";
-import { getDisplayPresentation } from "@/lib/performance-shared";
+import { getDisplayPresentation, getDisplayTestColor, isCountdownBlinking } from "@/lib/performance-shared";
 import { usePerformanceRealtime, type ConnectionStatus } from "@/hooks/use-performance-realtime";
 import { useSynchronizedCountdown } from "@/hooks/use-synchronized-countdown";
 import { performanceHead } from "@/lib/head";
 import { PerformanceNotFound, PerformanceRouteError } from "@/components/performance/route-states";
 
-export const Route = createFileRoute("/display/herci")({
+export const Route = createFileRoute("/display-choose")({
   ssr: false,
   head: () =>
     performanceHead(
@@ -26,6 +26,7 @@ const DISPLAY_COLORS = {
   yellow: "bg-status-yellow",
   black: "bg-black",
   green: "bg-status-green",
+  purple: "bg-status-purple",
 };
 
 const CONNECTION_LOST_AFTER_MS = 5000;
@@ -178,25 +179,20 @@ function ActorDisplayPage() {
   const blackPhase = Math.floor(synchronizedNow / 500) % 2 === 1;
   const presentation = getDisplayPresentation(snapshot, remainingSeconds, blackPhase, countdownEnded);
 
-  // Jediná výnimka z pravidla "iba farba": keď vypadne internet, herci
-  // nesmú ostať na zaseknutej farbe, takže uvidia čiernu a červené varovanie.
   if (connectionLost) {
-    return (
-      <main className="flex min-h-svh w-full cursor-none select-none flex-col items-center justify-center gap-6 overflow-hidden bg-black p-6 text-center">
-        <p className="text-5xl font-extrabold uppercase leading-tight text-status-red sm:text-7xl">
-          Vypadol internet
-        </p>
-        <p className="text-4xl font-extrabold uppercase leading-tight text-status-red sm:text-6xl">
-          Treba informovať IT
-        </p>
-      </main>
-    );
+    return <main data-testid="actor-display" data-color="black" className="min-h-svh w-full cursor-none select-none overflow-hidden bg-black" />;
   }
 
-  // Herci vidia IBA farbu - žiadny text, štítky ani čísla.
+  const testColor = getDisplayTestColor(snapshot.display_test_started_at, synchronizedNow);
+  const color = testColor ?? presentation.color;
+  const showNumber = !testColor && !snapshot.technical_problem_active && snapshot.countdown_active && !countdownEnded && isCountdownBlinking(snapshot.countdown_duration, remainingSeconds);
   return (
     <main
-      className={`min-h-svh w-full cursor-none select-none overflow-hidden ${DISPLAY_COLORS[presentation.color]}`}
-    />
+      data-testid="actor-display"
+      data-color={color}
+      className={`relative min-h-svh w-full cursor-none select-none overflow-hidden ${DISPLAY_COLORS[color]}`}
+    >
+      {showNumber ? <span data-testid="actor-countdown" className="absolute inset-x-0 bottom-8 text-center font-display text-[clamp(6rem,20vh,16rem)] font-bold leading-none text-foreground" style={{ textShadow: "0 2px 8px black" }}>{remainingSeconds}</span> : null}
+    </main>
   );
 }

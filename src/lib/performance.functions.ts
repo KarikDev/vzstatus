@@ -12,6 +12,7 @@ import {
   resolveMixerProblem,
   setMixerPerformanceState,
   startMixerPerformance,
+  startMixerDisplayTest,
 } from "./performance.server";
 
 export const getRecentPerformanceEvents = createServerFn({ method: "GET" }).handler(async () =>
@@ -55,3 +56,5 @@ export const reportControllerBlocker = createServerFn({ method: "POST" }).handle
 export const withdrawControllerBlocker = createServerFn({ method: "POST" }).handler(async () =>
   clearControllerBlockerAlert(),
 );
+
+export const startDisplayTest = createServerFn({ method: "POST" }).handler(async () => startMixerDisplayTest());
