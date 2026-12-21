@@ -198,7 +198,7 @@ function MixerPage() {
           </div>
           <p className="mt-1 text-sm text-muted-foreground">Požiadavky upravte fyzicky na mixážnom pulte a následne potvrďte.</p>
           <div className="mt-4 space-y-2">
-            {events.filter((event) => event.event_type.startsWith("VOLUME_REQUEST_") && event.event_type !== "VOLUME_REQUEST_ACKNOWLEDGED").map((event) => {
+            {events.filter((event) => event.event_type.startsWith("VOLUME_REQUEST_") && !event.event_type.startsWith("VOLUME_REQUEST_ACKNOWLEDGED_")).map((event) => {
               const acknowledged = events.some((item) => item.event_type === "VOLUME_REQUEST_ACKNOWLEDGED" && item.message.includes(`#${event.id}`));
               return (
                 <div key={event.id} className="flex flex-col gap-3 rounded-lg border border-border bg-card p-4 sm:flex-row sm:items-center sm:justify-between">
@@ -215,7 +215,7 @@ function MixerPage() {
                 </div>
               );
             })}
-            {events.every((event) => !event.event_type.startsWith("VOLUME_REQUEST_")) ? <p className="rounded-lg border border-dashed border-border p-4 text-sm text-muted-foreground">Zatiaľ žiadne požiadavky.</p> : null}
+            {events.every((event) => !event.event_type.startsWith("VOLUME_REQUEST_") || event.event_type.startsWith("VOLUME_REQUEST_ACKNOWLEDGED_")) ? <p className="rounded-lg border border-dashed border-border p-4 text-sm text-muted-foreground">Zatiaľ žiadne požiadavky.</p> : null}
           </div>
           <div className="mt-3"><ActionError error={confirmVolumeMutation.error} /></div>
         </section>
