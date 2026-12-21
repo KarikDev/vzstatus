@@ -36,6 +36,7 @@ import {
   selectMixerCue,
   updateCueList,
   toggleCueList,
+  confirmVolumeRequest,
 } from "@/lib/performance.functions";
 import { usePerformanceRealtime } from "@/hooks/use-performance-realtime";
 import { useSynchronizedCountdown } from "@/hooks/use-synchronized-countdown";
@@ -106,6 +107,7 @@ function MixerPage() {
   const resolveFn = useServerFn(resolveTechnicalProblem);
   const displayTestFn = useServerFn(startDisplayTest);
   const acknowledgeFn = useServerFn(acknowledgeControllerBlocker);
+  const confirmVolumeFn = useServerFn(confirmVolumeRequest);
 
   const refresh = () => {
     void queryClient.invalidateQueries({ queryKey: ["performance", "live"] });
@@ -121,6 +123,7 @@ function MixerPage() {
   const raiseMutation = useMutation({ mutationFn: raiseFn, onSuccess: refresh });
   const resolveMutation = useMutation({ mutationFn: resolveFn, onSuccess: refresh });
   const acknowledgeMutation = useMutation({ mutationFn: acknowledgeFn, onSuccess: refresh });
+  const confirmVolumeMutation = useMutation({ mutationFn: confirmVolumeFn, onSuccess: refresh });
 
   const displayTestMutation = useMutation({ mutationFn: displayTestFn, onSuccess: refresh });
 
@@ -186,6 +189,36 @@ function MixerPage() {
             <p className="mt-2 text-xs text-muted-foreground">RGB + kombinácie 5 s → čierna 1 s → fialová 3 s → čierna 1 s → aktuálny stav.</p>
           </section>
         </div>
+
+
+        <section className="mt-5 rounded-xl border-2 border-status-yellow/50 bg-status-yellow/5 p-5 sm:p-6">
+          <div className="flex items-center gap-2">
+            <BellRing className="size-6 text-status-yellow" />
+            <h2 className="font-display text-2xl font-bold">Požiadavky Controlleru na zvuk</h2>
+          </div>
+          <p className="mt-1 text-sm text-muted-foreground">Požiadavky upravte fyzicky na mixážnom pulte a následne potvrďte.</p>
+          <div className="mt-4 space-y-2">
+            {events.filter((event) => event.event_type.startsWith("VOLUME_REQUEST_") && event.event_type !== "VOLUME_REQUEST_ACKNOWLEDGED").map((event) => {
+              const acknowledged = events.some((item) => item.event_type === "VOLUME_REQUEST_ACKNOWLEDGED" && item.message.includes(`#${event.id}`));
+              return (
+                <div key={event.id} className="flex flex-col gap-3 rounded-lg border border-border bg-card p-4 sm:flex-row sm:items-center sm:justify-between">
+                  <div>
+                    <p className="font-bold">{event.message}</p>
+                    <time className="mt-1 block font-mono text-xs text-muted-foreground">{timeFormatter.format(new Date(event.created_at))}</time>
+                    {acknowledged ? <p className="mt-1 text-xs font-bold text-status-green">VYBAVENÉ</p> : <p className="mt-1 text-xs font-bold text-status-yellow">ČAKÁ NA VYBAVENIE</p>}
+                  </div>
+                  <button type="button" disabled={acknowledged || confirmVolumeMutation.isPending}
+                    onClick={() => confirmVolumeMutation.mutate({ data: { eventId: event.id } })}
+                    className="min-h-11 shrink-0 rounded-lg bg-status-green px-4 font-bold text-status-green-foreground disabled:opacity-50">
+                    {acknowledged ? "Vybavené" : confirmVolumeMutation.isPending ? "Ukladám…" : "Potvrdiť vybavenie"}
+                  </button>
+                </div>
+              );
+            })}
+            {events.every((event) => !event.event_type.startsWith("VOLUME_REQUEST_")) ? <p className="rounded-lg border border-dashed border-border p-4 text-sm text-muted-foreground">Zatiaľ žiadne požiadavky.</p> : null}
+          </div>
+          <div className="mt-3"><ActionError error={confirmVolumeMutation.error} /></div>
+        </section>
 
         <div className="mt-5"><ActionError error={actionError} /></div>
 
