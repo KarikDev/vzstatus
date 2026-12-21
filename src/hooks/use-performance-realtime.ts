@@ -41,17 +41,9 @@ export function usePerformanceRealtime(role: DeviceRole) {
           void queryClient.invalidateQueries({ queryKey: ["performance-events", "recent"] });
         },
       )
-      .on(
-        "postgres_changes",
-        {
-          event: "INSERT",
-          schema: "public",
-          table: "performance_events",
-        },
-        () => {
-          void queryClient.invalidateQueries({ queryKey: ["performance-events", "recent"] });
-        },
-      )
+      // Keep this channel dedicated to performance_state. Subscribing to
+      // performance_events here made the whole channel fail because that table
+      // is not exposed through Supabase Realtime for browser clients.
       .subscribe((status) => {
         if (status === "SUBSCRIBED") {
           setConnectionStatus("online");
