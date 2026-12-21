@@ -8,3 +8,5 @@
 
 - [x] Apply actor countdown numbers and synchronized Flash check.
 - [x] Make Controller blocker cancellation atomic and verify live behavior.
+
+- [x] Add shared Cue list, role-specific selection, collision notices and Mixer settings toggle.

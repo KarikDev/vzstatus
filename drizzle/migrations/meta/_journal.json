@@ -15,6 +15,13 @@
       "when": 1797730100967,
       "tag": "0001_display_flash_test_and_atomic_blocker",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797812226408,
+      "tag": "0002_cue_list_and_settings",
+      "breakpoints": true
     }
   ]
 }

@@ -21,6 +21,7 @@ import {
 import {
   PERFORMANCE_STATE_CONTENT,
   PROBLEM_PRESETS,
+  visiblePerformanceEvents,
   type PerformanceState,
   type ProblemCode,
 } from "@/lib/performance-shared";
@@ -33,6 +34,9 @@ import {
   setMixerState,
   startMixerCountdown,
   startDisplayTest,
+  selectMixerCue,
+  updateCueList,
+  toggleCueList,
 } from "@/lib/performance.functions";
 import { usePerformanceRealtime } from "@/hooks/use-performance-realtime";
 import { useSynchronizedCountdown } from "@/hooks/use-synchronized-countdown";
@@ -90,6 +94,10 @@ function MixerPage() {
   const { connectionStatus, displayStatus, displayConnections } = usePerformanceRealtime("mixer");
   const { remainingSeconds } = useSynchronizedCountdown(snapshot, dataUpdatedAt);
   const [duration, setDuration] = useState(0);
+  const [newCueTitle, setNewCueTitle] = useState("");
+  const cueFn = useServerFn(selectMixerCue);
+  const updateCuesFn = useServerFn(updateCueList);
+  const toggleCuesFn = useServerFn(toggleCueList);
 
   const setStateFn = useServerFn(setMixerState);
   const backtrackFn = useServerFn(backtrackMixer);
@@ -104,6 +112,9 @@ function MixerPage() {
     void queryClient.invalidateQueries({ queryKey: ["performance", "live"] });
     void queryClient.invalidateQueries({ queryKey: ["performance-events", "recent"] });
   };
+  const cueMutation = useMutation({ mutationFn: cueFn, onSuccess: refresh });
+  const updateCueMutation = useMutation({ mutationFn: updateCuesFn, onSuccess: () => { setNewCueTitle(""); refresh(); } });
+  const toggleCueMutation = useMutation({ mutationFn: toggleCuesFn, onSuccess: refresh });
   const stateMutation = useMutation({ mutationFn: setStateFn, onSuccess: refresh });
   const backtrackMutation = useMutation({ mutationFn: backtrackFn, onSuccess: refresh });
   const startMutation = useMutation({ mutationFn: startFn, onSuccess: refresh });
@@ -309,19 +320,56 @@ function MixerPage() {
           </section>
         </div>
 
+
+        {snapshot.cue_list_enabled ? (
+          <section className="mt-5 rounded-xl border border-border bg-card p-5 sm:p-6" aria-label="Cue list">
+            <p className="text-xs font-bold tracking-[0.18em] text-muted-foreground">ČO IDE ĎALEJ</p>
+            <h2 className="mt-2 break-words font-display text-3xl font-bold">{snapshot.active_cue ?? "Nie je zvolený žiadny bod"}</h2>
+            {snapshot.cue_last_changed_by && snapshot.cue_last_changed_at ? (
+              <div role="status" className={`mt-4 rounded-lg border p-4 ${snapshot.cue_conflict ? "border-status-yellow bg-status-yellow/15 text-status-yellow" : "border-border text-muted-foreground"}`}>
+                <p>{snapshot.cue_last_changed_by === "CONTROLLER" ? "Controller" : "Mixer"} naposledy zmenil na: <strong>{snapshot.active_cue ?? "ŽIADNY BOD"}</strong></p>
+                <time className="mt-1 block font-mono text-xs">{new Date(snapshot.cue_last_changed_at).toLocaleTimeString("sk-SK", { timeZone: "Europe/Bratislava" })}</time>
+                {snapshot.cue_conflict ? <p className="mt-2 font-bold">Rýchle prepísanie voľby: {snapshot.cue_previous_value ?? "ŽIADNY BOD"} → {snapshot.active_cue ?? "ŽIADNY BOD"}</p> : null}
+                {snapshot.cue_last_changed_by === "CONTROLLER" && snapshot.cue_previous_value && snapshot.cue_list.includes(snapshot.cue_previous_value) ? <button type="button" disabled={cueMutation.isPending} onClick={() => { if (snapshot.cue_previous_value) cueMutation.mutate({ data: { cue: snapshot.cue_previous_value } }); }} className="mt-3 min-h-11 rounded-lg border border-current px-3 font-bold disabled:opacity-50">Vrátiť na: {snapshot.cue_previous_value}</button> : null}
+              </div>
+            ) : null}
+            <div className="mt-4 flex flex-wrap gap-2">
+              {snapshot.cue_list.map((item) => (
+                <div key={item} className="flex max-w-full items-center gap-1">
+                  <button type="button" aria-pressed={snapshot.active_cue === item} disabled={cueMutation.isPending || updateCueMutation.isPending} onClick={() => cueMutation.mutate({ data: { cue: item } })} className={`min-h-12 min-w-0 break-words rounded-lg border px-4 py-2 font-display text-xl font-bold disabled:opacity-50 ${snapshot.active_cue === item ? "border-primary bg-primary text-primary-foreground" : "border-border bg-secondary text-secondary-foreground"}`}>{item}</button>
+                  <button type="button" aria-label={`Zmazať ${item}`} disabled={updateCueMutation.isPending || cueMutation.isPending} onClick={() => updateCueMutation.mutate({ data: { items: snapshot.cue_list.filter((cue) => cue !== item) } })} className="min-h-12 shrink-0 rounded-lg px-3 text-muted-foreground disabled:opacity-50">×</button>
+                </div>
+              ))}
+            </div>
+            <form className="mt-4 grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto]" onSubmit={(event) => { event.preventDefault(); const title = newCueTitle.trim(); if (title && !snapshot.cue_list.includes(title)) updateCueMutation.mutate({ data: { items: [...snapshot.cue_list, title] } }); }}>
+              <label className="min-w-0 text-sm">Nový bod programu<input value={newCueTitle} maxLength={120} onChange={(event) => setNewCueTitle(event.target.value)} className="mt-1 min-h-12 w-full rounded-lg border border-border bg-background px-3" /></label>
+              <button type="submit" disabled={!newCueTitle.trim() || snapshot.cue_list.includes(newCueTitle.trim()) || snapshot.cue_list.length >= 100 || updateCueMutation.isPending || cueMutation.isPending} className="min-h-12 self-end rounded-lg bg-secondary px-4 font-bold text-secondary-foreground disabled:opacity-50">Pridať</button>
+            </form>
+            <div className="mt-4"><ActionError error={cueMutation.error ?? updateCueMutation.error} /></div>
+          </section>
+        ) : null}
+
         <section className="mt-5 rounded-xl border border-border bg-card p-5 sm:p-6">
           <div className="flex items-center gap-2">
             <History className="size-5 text-muted-foreground" />
             <h2 className="font-display text-2xl font-bold">Posledné udalosti</h2>
           </div>
           <ol className="mt-4 divide-y divide-border">
-            {events.map((event) => (
+            {visiblePerformanceEvents(events, snapshot.cue_list_enabled).map((event) => (
               <li key={event.id} className="grid gap-1 py-3 sm:grid-cols-[100px_minmax(0,1fr)] sm:gap-4">
                 <time className="font-mono text-xs text-muted-foreground">{timeFormatter.format(new Date(event.created_at))}</time>
                 <span className="text-sm">{event.message}</span>
               </li>
             ))}
           </ol>
+        </section>
+        <section className="mt-5 rounded-xl border border-border bg-card p-5 sm:p-6">
+          <h2 className="font-display text-2xl font-bold">Nastavenia systému</h2>
+          <div className="mt-4 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4">
+            <div className="min-w-0"><p className="font-bold">Cue list (Čo ide ďalej)</p><p className="mt-1 text-sm text-muted-foreground">Zobrazí zoznam pre Mixer aj Controller. Vypnutie zachová uložené položky.</p></div>
+            <button type="button" role="switch" aria-label="Cue list pre Mixer a Controller" aria-checked={snapshot.cue_list_enabled} disabled={toggleCueMutation.isPending} onClick={() => toggleCueMutation.mutate({ data: { enabled: !snapshot.cue_list_enabled } })} className={`min-h-12 rounded-lg border px-4 font-bold disabled:opacity-50 ${snapshot.cue_list_enabled ? "border-status-green bg-status-green/15 text-status-green" : "border-border bg-secondary text-secondary-foreground"}`}>{snapshot.cue_list_enabled ? "ZAPNUTÉ" : "VYPNUTÉ"}</button>
+          </div>
+          <div className="mt-3"><ActionError error={toggleCueMutation.error} /></div>
         </section>
       </main>
     </div>

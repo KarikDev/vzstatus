@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getDisplayPresentation, getDisplayTestColor, getRemainingSeconds, isCountdownBlinking, performanceSnapshotSchema } from "@/lib/performance-shared";
+import { cueItemsSchema, visiblePerformanceEvents, getDisplayPresentation, getDisplayTestColor, getRemainingSeconds, isCountdownBlinking, performanceSnapshotSchema } from "@/lib/performance-shared";
 
 function snapshot(overrides: Record<string, unknown> = {}) {
   return performanceSnapshotSchema.parse({
@@ -49,5 +49,18 @@ describe("actor display rules", () => {
     expect(getDisplayTestColor(start, now + 9000)).toBe("black");
     expect(getDisplayTestColor(start, now + 9999)).toBe("black");
     expect(getDisplayTestColor(start, now + 10000)).toBeNull();
+  });
+});
+
+describe("cue list rules", () => {
+  it("hides all cue events when disabled", () => {
+    const events = [{ event_type: "CUE_CHANGED" }, { event_type: "CONTROLLER_BLOCKER" }];
+    expect(visiblePerformanceEvents(events, false)).toEqual([{ event_type: "CONTROLLER_BLOCKER" }]);
+    expect(visiblePerformanceEvents(events, true)).toEqual(events);
+  });
+  it("rejects duplicate and blank cue titles", () => {
+    expect(cueItemsSchema.safeParse(["Party", "Party"]).success).toBe(false);
+    expect(cueItemsSchema.safeParse([" "]).success).toBe(false);
+    expect(cueItemsSchema.parse(["Party", "Hra s ludma"])).toEqual(["Party", "Hra s ludma"]);
   });
 });

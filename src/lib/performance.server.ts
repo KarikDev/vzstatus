@@ -120,3 +120,22 @@ export async function startMixerDisplayTest() {
   throwIfError(error);
   return { ok: true };
 }
+
+export async function setActiveCue(cue: string, actor: "MIXER" | "CONTROLLER") {
+  const admin = await getAdmin();
+  const { error } = await admin.rpc("set_active_cue", { p_cue: cue, p_actor: actor });
+  throwIfError(error);
+  return { ok: true };
+}
+export async function updateCueListItems(items: string[]) {
+  const admin = await getAdmin();
+  const { error } = await admin.rpc("update_cue_list", { p_items: items });
+  throwIfError(error);
+  return { ok: true };
+}
+export async function toggleCueListState(enabled: boolean) {
+  const admin = await getAdmin();
+  const { error } = await admin.rpc("toggle_cue_list_enabled", { p_enabled: enabled });
+  throwIfError(error);
+  return { ok: true };
+}

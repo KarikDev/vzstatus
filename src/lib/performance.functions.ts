@@ -1,7 +1,10 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { performanceStateSchema, problemCodeSchema } from "./performance-shared";
+import { performanceStateSchema, problemCodeSchema, cueTitleSchema, cueItemsSchema } from "./performance-shared";
 import {
+  setActiveCue,
+  updateCueListItems,
+  toggleCueListState,
   backtrackMixerState,
   cancelMixerCountdown,
   clearControllerBlockerAlert,
@@ -58,3 +61,16 @@ export const withdrawControllerBlocker = createServerFn({ method: "POST" }).hand
 );
 
 export const startDisplayTest = createServerFn({ method: "POST" }).handler(async () => startMixerDisplayTest());
+
+export const selectMixerCue = createServerFn({ method: "POST" })
+  .inputValidator((input) => z.object({ cue: cueTitleSchema }).parse(input))
+  .handler(async ({ data }) => setActiveCue(data.cue, "MIXER"));
+export const selectControllerCue = createServerFn({ method: "POST" })
+  .inputValidator((input) => z.object({ cue: cueTitleSchema }).parse(input))
+  .handler(async ({ data }) => setActiveCue(data.cue, "CONTROLLER"));
+export const updateCueList = createServerFn({ method: "POST" })
+  .inputValidator((input) => z.object({ items: cueItemsSchema }).parse(input))
+  .handler(async ({ data }) => updateCueListItems(data.items));
+export const toggleCueList = createServerFn({ method: "POST" })
+  .inputValidator((input) => z.object({ enabled: z.boolean() }).parse(input))
+  .handler(async ({ data }) => toggleCueListState(data.enabled));

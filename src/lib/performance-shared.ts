@@ -33,6 +33,13 @@ export const performanceSnapshotSchema = z.object({
   countdown_ends_at: z.string().nullable(),
   countdown_id: z.string().uuid().nullable(),
   display_test_started_at: z.string().nullable().default(null),
+  cue_list_enabled: z.boolean().default(true),
+  cue_list: z.array(z.string()).default([]),
+  active_cue: z.string().nullable().default(null),
+  cue_last_changed_by: z.enum(["MIXER", "CONTROLLER"]).nullable().default(null),
+  cue_last_changed_at: z.string().nullable().default(null),
+  cue_previous_value: z.string().nullable().default(null),
+  cue_conflict: z.boolean().default(false),
   revision: z.number(),
   updated_at: z.string(),
   server_time: z.string(),
@@ -123,4 +130,12 @@ export function getDisplayPresentation(
     return { color: blinking && blackPhase ? "black" : "yellow" };
   }
   return { color: PERFORMANCE_STATE_CONTENT[snapshot.current_performance_state].color };
+}
+
+export const cueTitleSchema = z.string().trim().min(1).max(120);
+export const cueItemsSchema = z.array(cueTitleSchema).max(100).refine(
+  (items) => new Set(items).size === items.length, "Názvy sa nesmú opakovať.",
+);
+export function visiblePerformanceEvents<T extends { event_type: string }>(events: T[], enabled: boolean): T[] {
+  return enabled ? events : events.filter((event) => !event.event_type.startsWith("CUE_"));
 }

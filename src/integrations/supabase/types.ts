@@ -41,6 +41,7 @@ export type Database = {
       }
       performance_state: {
         Row: {
+          active_cue: string | null
           controller_blocker_active: boolean
           controller_blocker_at: string | null
           controller_blocker_message: string | null
@@ -48,6 +49,12 @@ export type Database = {
           countdown_duration: number
           countdown_ends_at: string | null
           countdown_id: string | null
+          cue_conflict: boolean
+          cue_last_changed_at: string | null
+          cue_last_changed_by: string | null
+          cue_list: NonNullable<Json>
+          cue_list_enabled: boolean
+          cue_previous_value: string | null
           current_performance_state: string
           display_test_started_at: string | null
           id: string
@@ -60,6 +67,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          active_cue?: string | null
           controller_blocker_active?: boolean
           controller_blocker_at?: string | null
           controller_blocker_message?: string | null
@@ -67,6 +75,12 @@ export type Database = {
           countdown_duration?: number
           countdown_ends_at?: string | null
           countdown_id?: string | null
+          cue_conflict?: boolean
+          cue_last_changed_at?: string | null
+          cue_last_changed_by?: string | null
+          cue_list?: NonNullable<Json>
+          cue_list_enabled?: boolean
+          cue_previous_value?: string | null
           current_performance_state?: string
           display_test_started_at?: string | null
           id: string
@@ -78,6 +92,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          active_cue?: string | null
           controller_blocker_active?: boolean
           controller_blocker_at?: string | null
           controller_blocker_message?: string | null
@@ -85,6 +100,12 @@ export type Database = {
           countdown_duration?: number
           countdown_ends_at?: string | null
           countdown_id?: string | null
+          cue_conflict?: boolean
+          cue_last_changed_at?: string | null
+          cue_last_changed_by?: string | null
+          cue_list?: NonNullable<Json>
+          cue_list_enabled?: boolean
+          cue_previous_value?: string | null
           current_performance_state?: string
           display_test_started_at?: string | null
           id?: string
@@ -134,6 +155,10 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: undefined
       }
+      set_active_cue: {
+        Args: { p_actor: string; p_cue: string }
+        Returns: undefined
+      }
       set_performance_state: { Args: { p_state: string }; Returns: undefined }
       start_display_test: {
         Args: Record<PropertyKey, never>
@@ -146,6 +171,11 @@ export type Database = {
           countdown_id: string
         }[]
       }
+      toggle_cue_list_enabled: {
+        Args: { p_enabled: boolean }
+        Returns: undefined
+      }
+      update_cue_list: { Args: { p_items: Json }; Returns: undefined }
     }
     Enums: {
       [_ in never]: never
