@@ -139,3 +139,32 @@ export async function toggleCueListState(enabled: boolean) {
   throwIfError(error);
   return { ok: true };
 }
+
+export type VolumeRequest = "MIC_UP" | "MIC_DOWN" | "MUSIC_UP" | "MUSIC_DOWN";
+
+const VOLUME_REQUEST_LABELS: Record<VolumeRequest, string> = {
+  MIC_UP: "Zvýšiť hlasitosť mikrofónu",
+  MIC_DOWN: "Znížiť hlasitosť mikrofónu",
+  MUSIC_UP: "Zvýšiť hlasitosť hudby",
+  MUSIC_DOWN: "Znížiť hlasitosť hudby",
+};
+
+export async function createVolumeRequest(request: VolumeRequest) {
+  const admin = await getAdmin();
+  const { error } = await admin.from("performance_events").insert({
+    event_type: `VOLUME_REQUEST_${request}`,
+    message: `Controller žiada: ${VOLUME_REQUEST_LABELS[request]}.`,
+  });
+  throwIfError(error);
+  return { ok: true };
+}
+
+export async function acknowledgeVolumeRequest(requestEventId: number) {
+  const admin = await getAdmin();
+  const { error } = await admin.from("performance_events").insert({
+    event_type: "VOLUME_REQUEST_ACKNOWLEDGED",
+    message: `Mixer potvrdil vybavenie požiadavky #${requestEventId}.`,
+  });
+  throwIfError(error);
+  return { ok: true };
+}

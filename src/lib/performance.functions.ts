@@ -16,6 +16,8 @@ import {
   setMixerPerformanceState,
   startMixerPerformance,
   startMixerDisplayTest,
+  createVolumeRequest,
+  acknowledgeVolumeRequest,
 } from "./performance.server";
 
 export const getRecentPerformanceEvents = createServerFn({ method: "GET" }).handler(async () =>
@@ -74,3 +76,13 @@ export const updateCueList = createServerFn({ method: "POST" })
 export const toggleCueList = createServerFn({ method: "POST" })
   .inputValidator((input) => z.object({ enabled: z.boolean() }).parse(input))
   .handler(async ({ data }) => toggleCueListState(data.enabled));
+
+export const submitVolumeRequest = createServerFn({ method: "POST" })
+  .inputValidator((input) => z.object({
+    request: z.enum(["MIC_UP", "MIC_DOWN", "MUSIC_UP", "MUSIC_DOWN"]),
+  }).parse(input))
+  .handler(async ({ data }) => createVolumeRequest(data.request));
+
+export const confirmVolumeRequest = createServerFn({ method: "POST" })
+  .inputValidator((input) => z.object({ eventId: z.number().int().positive() }).parse(input))
+  .handler(async ({ data }) => acknowledgeVolumeRequest(data.eventId));
