@@ -161,10 +161,26 @@ export async function createVolumeRequest(request: VolumeRequest) {
 
 export async function acknowledgeVolumeRequest(requestEventId: number) {
   const admin = await getAdmin();
-  const { error } = await admin.from("performance_events").insert({
-    event_type: "VOLUME_REQUEST_ACKNOWLEDGED",
-    message: `Mixer potvrdil vybavenie požiadavky #${requestEventId}.`,
+  const { data: request, error: readError } = await admin
+    .from("performance_events")
+    .select("id, event_type, message")
+    .eq("id", requestEventId)
+    .maybeSingle();
+  throwIfError(readError);
+  if (!request || !request.event_type.startsWith("VOLUME_REQUEST_")) {
+    throw new Error("Požiadavka už neexistuje alebo bola vybavená.");
+  }
+
+  const { error: ackError } = await admin.from("performance_events").insert({
+    event_type: request.event_type.replace("VOLUME_REQUEST_", "VOLUME_REQUEST_ACKNOWLEDGED_"),
+    message: `Mixer splnil požiadavku #${requestEventId}.`,
   });
-  throwIfError(error);
+  throwIfError(ackError);
+
+  const { error: deleteError } = await admin
+    .from("performance_events")
+    .delete()
+    .eq("id", requestEventId);
+  throwIfError(deleteError);
   return { ok: true };
 }
