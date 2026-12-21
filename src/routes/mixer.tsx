@@ -21,7 +21,6 @@ import {
 import {
   PERFORMANCE_STATE_CONTENT,
   PROBLEM_PRESETS,
-  visiblePerformanceEvents,
   type PerformanceState,
   type ProblemCode,
 } from "@/lib/performance-shared";
@@ -355,7 +354,7 @@ function MixerPage() {
             <h2 className="font-display text-2xl font-bold">Posledné udalosti</h2>
           </div>
           <ol className="mt-4 divide-y divide-border">
-            {visiblePerformanceEvents(events, snapshot.cue_list_enabled).map((event) => (
+            {events.filter((event) => snapshot.cue_list_enabled || !event.event_type.startsWith("CUE_")).map((event) => (
               <li key={event.id} className="grid gap-1 py-3 sm:grid-cols-[100px_minmax(0,1fr)] sm:gap-4">
                 <time className="font-mono text-xs text-muted-foreground">{timeFormatter.format(new Date(event.created_at))}</time>
                 <span className="text-sm">{event.message}</span>
