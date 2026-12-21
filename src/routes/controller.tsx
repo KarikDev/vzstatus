@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { AlertOctagon, BellRing, CheckCircle2, LockKeyhole, ShieldAlert } from "lucide-react";
-import { performanceSnapshotQueryOptions } from "@/lib/performance-queries";
+import { performanceSnapshotQueryOptions, recentPerformanceEventsQueryOptions } from "@/lib/performance-queries";
 import { PERFORMANCE_STATE_CONTENT, PROBLEM_PRESETS } from "@/lib/performance-shared";
 import { reportControllerBlocker, selectControllerCue, submitVolumeRequest } from "@/lib/performance.functions";
 import { usePerformanceRealtime } from "@/hooks/use-performance-realtime";
@@ -35,6 +35,7 @@ const STATE_DOTS = {
 function ControllerPage() {
   const queryClient = useQueryClient();
   const { data: snapshot, dataUpdatedAt } = useSuspenseQuery(performanceSnapshotQueryOptions);
+  const { data: events } = useSuspenseQuery(recentPerformanceEventsQueryOptions);
   const { connectionStatus } = usePerformanceRealtime("controller");
   const { remainingSeconds } = useSynchronizedCountdown(snapshot, dataUpdatedAt);
   const report = useServerFn(reportControllerBlocker);
@@ -140,6 +141,12 @@ function ControllerPage() {
             ))}
           </div>
           {volumeMutation.isSuccess ? <p role="status" className="mt-3 rounded-lg border border-status-green/40 bg-status-green/10 p-3 text-sm font-semibold text-status-green">Požiadavka bola odoslaná Mixerovi.</p> : null}
+          {(() => {
+            const latestRequest = events.find((event) => event.event_type.startsWith("VOLUME_REQUEST_") && event.event_type !== "VOLUME_REQUEST_ACKNOWLEDGED");
+            if (!latestRequest) return null;
+            const acknowledged = events.some((event) => event.event_type === "VOLUME_REQUEST_ACKNOWLEDGED" && event.message.includes("#" + latestRequest.id));
+            return <p role="status" className={"mt-2 rounded-lg border p-3 text-sm font-semibold " + (acknowledged ? "border-status-green/40 bg-status-green/10 text-status-green" : "border-status-yellow/40 bg-status-yellow/10 text-status-yellow")}>{acknowledged ? "Mixer potvrdil vybavenie poslednej požiadavky." : "Posledná požiadavka čaká na potvrdenie Mixera."}</p>;
+          })()}
           <div className="mt-3"><ActionError error={volumeMutation.error} /></div>
         </section>
 
