@@ -133,6 +133,31 @@ function ControllerPage() {
           <div className="mt-3"><ActionError error={volumeMutation.error} /></div>
         </section>
 
+        {snapshot.cue_list_enabled ? (
+          <section className="mt-5 rounded-xl border border-border bg-card p-5 sm:p-6" aria-label="Cue list">
+            <p className="text-xs font-bold tracking-[0.18em] text-muted-foreground">ČO IDE ĎALEJ</p>
+            <h2 className="mt-2 break-words font-display text-3xl font-bold">{snapshot.active_cue ?? "Nie je zvolený žiadny bod"}</h2>
+            {snapshot.cue_last_changed_by && snapshot.cue_last_changed_at ? (
+              <div role="status" className={`mt-4 rounded-lg border p-4 ${snapshot.cue_conflict ? "border-status-yellow bg-status-yellow/15 text-status-yellow" : "border-border text-muted-foreground"}`}>
+                <p>{snapshot.cue_last_changed_by === "CONTROLLER" ? "Controller" : "Mixer"} naposledy zmenil na: <strong>{snapshot.active_cue ?? "ŽIADNY BOD"}</strong></p>
+                <time className="mt-1 block font-mono text-xs">{new Date(snapshot.cue_last_changed_at).toLocaleTimeString("sk-SK", { timeZone: "Europe/Bratislava" })}</time>
+                {snapshot.cue_conflict ? <p className="mt-2 font-bold">Rýchle prepísanie voľby: {snapshot.cue_previous_value ?? "ŽIADNY BOD"} → {snapshot.active_cue ?? "ŽIADNY BOD"}</p> : null}
+                
+              </div>
+            ) : null}
+            <div className="mt-4 flex flex-wrap gap-2">
+              {snapshot.cue_list.map((item) => (
+                <div key={item} className="flex max-w-full items-center gap-1">
+                  <button type="button" aria-pressed={snapshot.active_cue === item} disabled={cueMutation.isPending || false} onClick={() => cueMutation.mutate({ data: { cue: item } })} className={`min-h-12 min-w-0 break-words rounded-lg border px-4 py-2 font-display text-xl font-bold disabled:opacity-50 ${snapshot.active_cue === item ? "border-primary bg-primary text-primary-foreground" : "border-border bg-secondary text-secondary-foreground"}`}>{item}</button>
+                  
+                </div>
+              ))}
+            </div>
+            
+            <div className="mt-4"><ActionError error={cueMutation.error } /></div>
+          </section>
+        ) : null}
+
 
         <section className="mt-5 rounded-xl border border-status-yellow/35 bg-status-yellow/5 p-5 sm:p-6">
           <div className="flex items-start gap-3">
@@ -162,30 +187,7 @@ function ControllerPage() {
         </section>
 
 
-{snapshot.cue_list_enabled ? (
-          <section className="mt-5 rounded-xl border border-border bg-card p-5 sm:p-6" aria-label="Cue list">
-            <p className="text-xs font-bold tracking-[0.18em] text-muted-foreground">ČO IDE ĎALEJ</p>
-            <h2 className="mt-2 break-words font-display text-3xl font-bold">{snapshot.active_cue ?? "Nie je zvolený žiadny bod"}</h2>
-            {snapshot.cue_last_changed_by && snapshot.cue_last_changed_at ? (
-              <div role="status" className={`mt-4 rounded-lg border p-4 ${snapshot.cue_conflict ? "border-status-yellow bg-status-yellow/15 text-status-yellow" : "border-border text-muted-foreground"}`}>
-                <p>{snapshot.cue_last_changed_by === "CONTROLLER" ? "Controller" : "Mixer"} naposledy zmenil na: <strong>{snapshot.active_cue ?? "ŽIADNY BOD"}</strong></p>
-                <time className="mt-1 block font-mono text-xs">{new Date(snapshot.cue_last_changed_at).toLocaleTimeString("sk-SK", { timeZone: "Europe/Bratislava" })}</time>
-                {snapshot.cue_conflict ? <p className="mt-2 font-bold">Rýchle prepísanie voľby: {snapshot.cue_previous_value ?? "ŽIADNY BOD"} → {snapshot.active_cue ?? "ŽIADNY BOD"}</p> : null}
-                
-              </div>
-            ) : null}
-            <div className="mt-4 flex flex-wrap gap-2">
-              {snapshot.cue_list.map((item) => (
-                <div key={item} className="flex max-w-full items-center gap-1">
-                  <button type="button" aria-pressed={snapshot.active_cue === item} disabled={cueMutation.isPending || false} onClick={() => cueMutation.mutate({ data: { cue: item } })} className={`min-h-12 min-w-0 break-words rounded-lg border px-4 py-2 font-display text-xl font-bold disabled:opacity-50 ${snapshot.active_cue === item ? "border-primary bg-primary text-primary-foreground" : "border-border bg-secondary text-secondary-foreground"}`}>{item}</button>
-                  
-                </div>
-              ))}
-            </div>
-            
-            <div className="mt-4"><ActionError error={cueMutation.error } /></div>
-          </section>
-        ) : null}
+
 
       </main>
     </div>
