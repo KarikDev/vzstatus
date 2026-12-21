@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -41,6 +42,15 @@ function ControllerPage() {
   const report = useServerFn(reportControllerBlocker);
   const cueFn = useServerFn(selectControllerCue);
   const volumeRequestFn = useServerFn(submitVolumeRequest);
+  const [completedRequest, setCompletedRequest] = useState<string | null>(null);
+  const latestAcknowledgement = events.find((event) => event.event_type.startsWith("VOLUME_REQUEST_ACKNOWLEDGED_"));
+  useEffect(() => {
+    if (!latestAcknowledgement) return;
+    const request = latestAcknowledgement.event_type.replace("VOLUME_REQUEST_ACKNOWLEDGED_", "");
+    setCompletedRequest(request);
+    const timeout = window.setTimeout(() => setCompletedRequest(null), 1000);
+    return () => window.clearTimeout(timeout);
+  }, [latestAcknowledgement?.id]);
 
   const refresh = () => queryClient.invalidateQueries({ queryKey: ["performance", "live"] });
   const cueMutation = useMutation({ mutationFn: cueFn, onSuccess: refresh });
@@ -92,6 +102,38 @@ function ControllerPage() {
           </div>
         </section>
 
+        <section className="mt-5 rounded-xl border border-border bg-card p-5 sm:p-6">
+          <div className="flex items-center gap-2">
+            <BellRing className="size-5 text-primary" />
+            <h2 className="font-display text-2xl font-bold">Požiadavky na zvuk</h2>
+          </div>
+          <p className="mt-2 text-sm text-muted-foreground">Po stlačení sa Mixerovi odošle požiadavka. Hlasitosť fyzicky upraví na mixážnom pulte.</p>
+          <div className="mt-4 grid gap-3 sm:grid-cols-2">
+            {([
+              ["MIC_UP", "＋ Zvýšiť hlasitosť mikrofónu"],
+              ["MIC_DOWN", "－ Znížiť hlasitosť mikrofónu"],
+              ["MUSIC_UP", "＋ Zvýšiť hlasitosť hudby"],
+              ["MUSIC_DOWN", "－ Znížiť hlasitosť hudby"],
+            ] as const).map(([request, label]) => {
+              const pendingRequest = events.find((event) => event.event_type === "VOLUME_REQUEST_" + request);
+              const acknowledged = pendingRequest && events.some((event) => event.event_type === "VOLUME_REQUEST_ACKNOWLEDGED_" + request && event.message.includes("#" + pendingRequest.id));
+              const waiting = Boolean(pendingRequest && !acknowledged);
+              const completed = completedRequest === request;
+              return (
+                <button key={request} type="button" disabled={waiting || volumeMutation.isPending}
+                  onClick={() => volumeMutation.mutate({ data: { request } })}
+                  className={`min-h-16 rounded-lg border px-4 py-3 text-left font-bold disabled:opacity-70 ${completed ? "border-status-green bg-status-green/15 text-status-green" : waiting ? "border-status-yellow bg-status-yellow/10 text-status-yellow" : "border-primary/40 bg-primary/10 text-foreground"}`}>
+                  {completed ? "Mixer splnil požiadavku" : waiting ? "Čakám na úpravu…" : label}
+                </button>
+              );
+            })}
+          </div>
+          {volumeMutation.isSuccess ? <p role="status" className="mt-3 rounded-lg border border-status-green/40 bg-status-green/10 p-3 text-sm font-semibold text-status-green">Požiadavka bola odoslaná Mixerovi.</p> : null}
+
+          <div className="mt-3"><ActionError error={volumeMutation.error} /></div>
+        </section>
+
+
         <section className="mt-5 rounded-xl border border-status-yellow/35 bg-status-yellow/5 p-5 sm:p-6">
           <div className="flex items-start gap-3">
             <AlertOctagon className="mt-1 size-6 shrink-0 text-status-yellow" />
@@ -120,37 +162,7 @@ function ControllerPage() {
         </section>
 
 
-        <section className="mt-5 rounded-xl border border-border bg-card p-5 sm:p-6">
-          <div className="flex items-center gap-2">
-            <BellRing className="size-5 text-primary" />
-            <h2 className="font-display text-2xl font-bold">Požiadavky na zvuk</h2>
-          </div>
-          <p className="mt-2 text-sm text-muted-foreground">Po stlačení sa Mixerovi odošle požiadavka. Hlasitosť fyzicky upraví na mixážnom pulte.</p>
-          <div className="mt-4 grid gap-3 sm:grid-cols-2">
-            {([
-              ["MIC_UP", "＋ Zvýšiť hlasitosť mikrofónu"],
-              ["MIC_DOWN", "－ Znížiť hlasitosť mikrofónu"],
-              ["MUSIC_UP", "＋ Zvýšiť hlasitosť hudby"],
-              ["MUSIC_DOWN", "－ Znížiť hlasitosť hudby"],
-            ] as const).map(([request, label]) => (
-              <button key={request} type="button" disabled={volumeMutation.isPending}
-                onClick={() => volumeMutation.mutate({ data: { request } })}
-                className="min-h-16 rounded-lg border border-primary/40 bg-primary/10 px-4 py-3 text-left font-bold text-foreground disabled:opacity-50">
-                {label}
-              </button>
-            ))}
-          </div>
-          {volumeMutation.isSuccess ? <p role="status" className="mt-3 rounded-lg border border-status-green/40 bg-status-green/10 p-3 text-sm font-semibold text-status-green">Požiadavka bola odoslaná Mixerovi.</p> : null}
-          {(() => {
-            const latestRequest = events.find((event) => event.event_type.startsWith("VOLUME_REQUEST_") && event.event_type !== "VOLUME_REQUEST_ACKNOWLEDGED");
-            if (!latestRequest) return null;
-            const acknowledged = events.some((event) => event.event_type === "VOLUME_REQUEST_ACKNOWLEDGED" && event.message.includes("#" + latestRequest.id));
-            return <p role="status" className={"mt-2 rounded-lg border p-3 text-sm font-semibold " + (acknowledged ? "border-status-green/40 bg-status-green/10 text-status-green" : "border-status-yellow/40 bg-status-yellow/10 text-status-yellow")}>{acknowledged ? "Mixer potvrdil vybavenie poslednej požiadavky." : "Posledná požiadavka čaká na potvrdenie Mixera."}</p>;
-          })()}
-          <div className="mt-3"><ActionError error={volumeMutation.error} /></div>
-        </section>
-
-        {snapshot.cue_list_enabled ? (
+{snapshot.cue_list_enabled ? (
           <section className="mt-5 rounded-xl border border-border bg-card p-5 sm:p-6" aria-label="Cue list">
             <p className="text-xs font-bold tracking-[0.18em] text-muted-foreground">ČO IDE ĎALEJ</p>
             <h2 className="mt-2 break-words font-display text-3xl font-bold">{snapshot.active_cue ?? "Nie je zvolený žiadny bod"}</h2>
