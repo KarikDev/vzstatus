@@ -199,7 +199,7 @@ function MixerPage() {
           <p className="mt-1 text-sm text-muted-foreground">Požiadavky upravte fyzicky na mixážnom pulte a následne potvrďte.</p>
           <div className="mt-4 space-y-2">
             {events.filter((event) => event.event_type.startsWith("VOLUME_REQUEST_") && !event.event_type.startsWith("VOLUME_REQUEST_ACKNOWLEDGED_")).map((event) => {
-              const acknowledged = events.some((item) => item.event_type === "VOLUME_REQUEST_ACKNOWLEDGED" && item.message.includes(`#${event.id}`));
+              const acknowledged = events.some((item) => item.event_type === event.event_type.replace("VOLUME_REQUEST_", "VOLUME_REQUEST_ACKNOWLEDGED_") && item.message.includes(`#${event.id}`));
               return (
                 <div key={event.id} className="flex flex-col gap-3 rounded-lg border border-border bg-card p-4 sm:flex-row sm:items-center sm:justify-between">
                   <div>
