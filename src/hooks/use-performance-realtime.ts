@@ -41,6 +41,17 @@ export function usePerformanceRealtime(role: DeviceRole) {
           void queryClient.invalidateQueries({ queryKey: ["performance-events", "recent"] });
         },
       )
+      .on(
+        "postgres_changes",
+        {
+          event: "INSERT",
+          schema: "public",
+          table: "performance_events",
+        },
+        () => {
+          void queryClient.invalidateQueries({ queryKey: ["performance-events", "recent"] });
+        },
+      )
       .subscribe((status) => {
         if (status === "SUBSCRIBED") {
           setConnectionStatus("online");
