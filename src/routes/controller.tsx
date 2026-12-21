@@ -43,6 +43,7 @@ function ControllerPage() {
   const cueFn = useServerFn(selectControllerCue);
   const volumeRequestFn = useServerFn(submitVolumeRequest);
   const [completedRequest, setCompletedRequest] = useState<string | null>(null);
+  const [locallyPendingRequest, setLocallyPendingRequest] = useState<string | null>(null);
   const latestAcknowledgement = events.find((event) => event.event_type.startsWith("VOLUME_REQUEST_ACKNOWLEDGED_"));
   useEffect(() => {
     if (!latestAcknowledgement) return;
@@ -55,7 +56,7 @@ function ControllerPage() {
   const refresh = () => queryClient.invalidateQueries({ queryKey: ["performance", "live"] });
   const cueMutation = useMutation({ mutationFn: cueFn, onSuccess: refresh });
   const reportMutation = useMutation({ mutationFn: report, onSuccess: refresh });
-  const volumeMutation = useMutation({ mutationFn: volumeRequestFn, onSuccess: refresh });
+  const volumeMutation = useMutation({ mutationFn: volumeRequestFn, onSuccess: refresh, onError: () => setLocallyPendingRequest(null) });
 
   if (snapshot.technical_problem_active) {
     const problem = snapshot.technical_problem_code ? PROBLEM_PRESETS[snapshot.technical_problem_code] : null;
@@ -117,11 +118,11 @@ function ControllerPage() {
             ] as const).map(([request, label]) => {
               const pendingRequest = events.find((event) => event.event_type === "VOLUME_REQUEST_" + request);
               const acknowledged = pendingRequest && events.some((event) => event.event_type === "VOLUME_REQUEST_ACKNOWLEDGED_" + request && event.message.includes("#" + pendingRequest.id));
-              const waiting = Boolean(pendingRequest && !acknowledged);
+              const waiting = completed ? false : locallyPendingRequest === request || Boolean(pendingRequest && !acknowledged);
               const completed = completedRequest === request;
               return (
                 <button key={request} type="button" disabled={waiting || volumeMutation.isPending}
-                  onClick={() => volumeMutation.mutate({ data: { request } })}
+                  onClick={() => { setLocallyPendingRequest(request); volumeMutation.mutate({ data: { request } }); }}
                   className={`min-h-16 rounded-lg border px-4 py-3 text-left font-bold disabled:opacity-70 ${completed ? "border-status-green bg-status-green/15 text-status-green" : waiting ? "border-status-yellow bg-status-yellow/10 text-status-yellow" : "border-primary/40 bg-primary/10 text-foreground"}`}>
                   {completed ? "Mixer splnil požiadavku" : waiting ? "Čakám na úpravu…" : label}
                 </button>
