@@ -4,7 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { AlertOctagon, BellRing, CheckCircle2, LockKeyhole, ShieldAlert } from "lucide-react";
 import { performanceSnapshotQueryOptions } from "@/lib/performance-queries";
 import { PERFORMANCE_STATE_CONTENT, PROBLEM_PRESETS } from "@/lib/performance-shared";
-import { reportControllerBlocker, selectControllerCue } from "@/lib/performance.functions";
+import { reportControllerBlocker, selectControllerCue, submitVolumeRequest } from "@/lib/performance.functions";
 import { usePerformanceRealtime } from "@/hooks/use-performance-realtime";
 import { useSynchronizedCountdown } from "@/hooks/use-synchronized-countdown";
 import { BrandHeader } from "@/components/performance/brand-header";
@@ -39,10 +39,12 @@ function ControllerPage() {
   const { remainingSeconds } = useSynchronizedCountdown(snapshot, dataUpdatedAt);
   const report = useServerFn(reportControllerBlocker);
   const cueFn = useServerFn(selectControllerCue);
+  const volumeRequestFn = useServerFn(submitVolumeRequest);
 
   const refresh = () => queryClient.invalidateQueries({ queryKey: ["performance", "live"] });
   const cueMutation = useMutation({ mutationFn: cueFn, onSuccess: refresh });
   const reportMutation = useMutation({ mutationFn: report, onSuccess: refresh });
+  const volumeMutation = useMutation({ mutationFn: volumeRequestFn, onSuccess: refresh });
 
   if (snapshot.technical_problem_active) {
     const problem = snapshot.technical_problem_code ? PROBLEM_PRESETS[snapshot.technical_problem_code] : null;
@@ -114,6 +116,31 @@ function ControllerPage() {
             </button>
           )}
           <div className="mt-4"><ActionError error={error} /></div>
+        </section>
+
+
+        <section className="mt-5 rounded-xl border border-border bg-card p-5 sm:p-6">
+          <div className="flex items-center gap-2">
+            <BellRing className="size-5 text-primary" />
+            <h2 className="font-display text-2xl font-bold">Požiadavky na zvuk</h2>
+          </div>
+          <p className="mt-2 text-sm text-muted-foreground">Po stlačení sa Mixerovi odošle požiadavka. Hlasitosť fyzicky upraví na mixážnom pulte.</p>
+          <div className="mt-4 grid gap-3 sm:grid-cols-2">
+            {([
+              ["MIC_UP", "＋ Zvýšiť hlasitosť mikrofónu"],
+              ["MIC_DOWN", "－ Znížiť hlasitosť mikrofónu"],
+              ["MUSIC_UP", "＋ Zvýšiť hlasitosť hudby"],
+              ["MUSIC_DOWN", "－ Znížiť hlasitosť hudby"],
+            ] as const).map(([request, label]) => (
+              <button key={request} type="button" disabled={volumeMutation.isPending}
+                onClick={() => volumeMutation.mutate({ data: { request } })}
+                className="min-h-16 rounded-lg border border-primary/40 bg-primary/10 px-4 py-3 text-left font-bold text-foreground disabled:opacity-50">
+                {label}
+              </button>
+            ))}
+          </div>
+          {volumeMutation.isSuccess ? <p role="status" className="mt-3 rounded-lg border border-status-green/40 bg-status-green/10 p-3 text-sm font-semibold text-status-green">Požiadavka bola odoslaná Mixerovi.</p> : null}
+          <div className="mt-3"><ActionError error={volumeMutation.error} /></div>
         </section>
 
         {snapshot.cue_list_enabled ? (
